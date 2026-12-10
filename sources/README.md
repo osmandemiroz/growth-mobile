@@ -2,6 +2,8 @@
 
 Thousif, founder of Growth Hacking Lab, presents 25 tactics in *25 Growth Tactics $100K MRR Apps Use to Scale Without Ads* (cover title). The report combines app teardowns, screenshots, anecdotes, and promotional material. The skill translates the observed patterns into original experiments and uses first-party platform guidance for applicable constraints. It excludes the report's promotional calls to action.
 
+The [original PDF](original-growth-hacking-lab.pdf) was supplied for this project and is included for provenance. Rights in the report and the embedded app screenshots remain with their respective owners. Confirm redistribution permission before sharing the PDF or repository history publicly.
+
 Page numbers refer to the **PDF viewer's one-based page index**, with the cover as page 1. The printed table of contents uses different page numbers.
 
 | Tactic | PDF pages | Adaptation in the skill |
