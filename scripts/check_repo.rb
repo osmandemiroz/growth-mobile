@@ -2,7 +2,7 @@ require "pathname"
 require "yaml"
 
 root = Pathname.new(__dir__).parent
-skill = root.join(".agents/skills/growth-mobile")
+skill = root.join("skills/growth-mobile")
 entrypoint = skill.join("SKILL.md")
 source_map = root.join("sources/README.md")
 
@@ -26,12 +26,12 @@ description = metadata["description"]
 check(description.is_a?(String) && description.strip.length.between?(1, 1024),
       "Skill description must contain 1–1,024 characters")
 
-interface = YAML.safe_load(skill.join("agents/openai.yaml").read).fetch("interface")
-check(interface.fetch("display_name").strip.length.positive?, "Set a display name")
-check(interface.fetch("short_description").length.between?(25, 64),
-      "Interface description must contain 25–64 characters")
-check(interface.fetch("default_prompt").include?("$#{name}"),
-      "Default prompt must invoke $#{name}")
+%w[.agents .claude].each do |client_dir|
+  alias_path = root.join(client_dir, "skills", name)
+  check(alias_path.symlink? && !alias_path.readlink.absolute? && alias_path.directory? &&
+        alias_path.realpath == skill.realpath,
+        "#{alias_path.relative_path_from(root)} must link to the shared skill directory")
+end
 
 references = skill.glob("references/*.md").sort
 expected_tactics = references.flat_map do |path|
@@ -45,12 +45,12 @@ end.sort
 ids = (1..25).map { |id| format("%02d", id) }
 check(expected_tactics.map(&:first) == ids, "Playbooks must contain tactics 01–25 exactly once")
 mapped_tactics = source_map.read.scan(
-  %r{^\| (\d{2}) \| [1-9]\d*(?:–[1-9]\d*)? \| \[[^\]]+\]\(\.\./\.agents/skills/growth-mobile/references/([^)]+)\) \|$}
+  %r{^\| (\d{2}) \| [1-9]\d*(?:–[1-9]\d*)? \| \[[^\]]+\]\(\.\./skills/growth-mobile/references/([^)]+)\) \|$}
 )
 check(mapped_tactics == expected_tactics, "Source map must link to each tactic's heading in order")
 
-markdown_files = [root.join("README.md"), source_map, entrypoint] +
-  references + root.glob("examples/*.md")
+skill_documents = [entrypoint] + references
+markdown_files = skill_documents + [root.join("README.md"), source_map] + root.glob("examples/*.md")
 markdown_files.each do |path|
   path.read.scan(/\[[^\]\n]+\]\(([^)\s]+)\)/).flatten.each do |link|
     next if link.match?(/\A(?:https?:|mailto:)/)
@@ -58,6 +58,10 @@ markdown_files.each do |path|
     relative_path, anchor = link.split("#", 2)
     destination = relative_path.empty? ? path : path.dirname.join(relative_path)
     check(destination.exist?, "#{path.relative_path_from(root)} has a broken link: #{link}")
+    if skill_documents.include?(path)
+      check(destination.realpath.ascend.include?(skill.realpath),
+            "#{path.relative_path_from(root)} links outside the installable skill: #{link}")
+    end
     next unless anchor && destination.extname == ".md"
 
     headings = destination.read.scan(/^\#{1,6} (.+)$/).flatten
@@ -66,4 +70,4 @@ markdown_files.each do |path|
   end
 end
 
-puts "Validated skill metadata, Markdown links, and all #{ids.length} source mappings."
+puts "Validated skill metadata, discovery links, Markdown links, and all #{ids.length} source mappings."

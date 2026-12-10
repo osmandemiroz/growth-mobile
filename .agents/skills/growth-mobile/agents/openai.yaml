@@ -1,4 +1,0 @@
-interface:
-  display_name: "Mobile Growth"
-  short_description: "Plan and measure organic mobile growth experiments"
-  default_prompt: "Use $growth-mobile to diagnose my app funnel and design the next organic growth experiment."

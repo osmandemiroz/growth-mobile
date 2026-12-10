@@ -1,6 +1,6 @@
 # Worked example · Preview a study plan before setup
 
-Weeknote is a fictional study planner. All figures below are synthetic. Among 1,000 eligible first opens in the previous release, 910 showed setup, 620 submitted it, and 520 saved a plan within 24 hours. Setup had the largest observed loss. Pair [tactics 04 and 07](../.agents/skills/growth-mobile/references/activation.md) into a single treatment that makes the outcome visible before asking for inputs.
+Weeknote is a fictional study planner. All figures below are synthetic. Among 1,000 eligible first opens in the previous release, 910 showed setup, 620 submitted it, and 520 saved a plan within 24 hours. Setup had the largest observed loss. Pair [tactics 04 and 07](../skills/growth-mobile/references/activation.md) into a single treatment that makes the outcome visible before asking for inputs.
 
 ## Test design
 
